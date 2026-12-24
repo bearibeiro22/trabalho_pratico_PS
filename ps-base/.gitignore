@@ -1,0 +1,6 @@
+*.o
+*.bin
+/analyze
+/report
+/gen_wearables
+/summaries/
