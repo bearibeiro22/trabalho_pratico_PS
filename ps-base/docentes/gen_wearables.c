@@ -55,7 +55,7 @@ int main(int argc, char *argv[]){
     close(fd);
     free(samples);
 
-    printf("Ficheiro %s gerado: %d participantes x %d amostras = %d amostras\n",
+    printf("Ficheiro %s gerado: %d participantes x %d amostras por participante = %d amostras\n",
            path, num_participants, samples_per_participant, num_samples);
     return 0;
 }
