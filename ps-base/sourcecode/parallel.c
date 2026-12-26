@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <unistd.h>
+#include <sys/wait.h>
 #include "parallel.h"
 #include "io.h"
 #include "stats.h"
@@ -34,5 +35,44 @@ int analyze_range(const char *file, int samples_per_participant, int first_parti
     close(samples_fd);
     return 0;
 }
-int analyze_parallel(const char *file, int samples, int participants,
-                     int procs, int io_mode) { return 0; }
+
+int analyze_parallel(const char *file, int samples_per_participant, int num_participants,
+                                int num_processes, int io_mode) {
+    if (num_processes > num_participants) {
+        num_processes = num_participants;
+    }
+
+    int result = 0;
+    int children_created = 0;
+
+    for (int process = 0; process < num_processes; process++) {
+        int first_participant = process * num_participants / num_processes + 1;
+        int last_participant = (process + 1) * num_participants / num_processes;
+
+        pid_t child_pid = fork();
+        if (child_pid < 0) {
+            perror("fork");
+            result = -1;
+            break;
+        }
+        if (child_pid == 0) {
+            int child_result = analyze_range(file, samples_per_participant, first_participant, last_participant, io_mode);
+            fflush(stdout);
+            if (child_result < 0) {
+                _exit(1);
+            }
+            _exit(0);
+        }
+        children_created++;
+    }
+
+    for (int i = 0; i < children_created; i++) {
+        int status;
+        wait(&status);
+        if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+            result = -1;
+        }
+    }
+
+    return result;
+}

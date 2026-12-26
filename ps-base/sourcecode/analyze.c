@@ -24,15 +24,26 @@ void print_summary(Summary summary) {
 }
 
 int main(int argc, char *argv[]) {
-    if (argc == 4) {
+    if (argc == 4 || argc == 5) {
         int samples_per_participant = atoi(argv[2]);
         int num_participants = atoi(argv[3]);
+        int num_processes = 1;
+        int result;
 
-        if (samples_per_participant <= 0 || num_participants <= 0) {
-            printf("O numero de amostras e de participantes tem de ser inteiros positivos\n");
+        if (argc == 5) {
+            num_processes = atoi(argv[4]);
+        }
+        if (samples_per_participant <= 0 || num_participants <= 0 || num_processes <= 0) {
+            printf("Os numeros de amostras, participantes e processos tem de ser inteiros positivos\n");
             return 1;
         }
-        if (analyze_range(argv[1], samples_per_participant, 1, num_participants, IO_BASE) < 0) {
+
+        if (num_processes == 1) {
+            result = analyze_range(argv[1], samples_per_participant, 1, num_participants, IO_BASE);
+        } else {
+            result = analyze_parallel(argv[1], samples_per_participant, num_participants, num_processes, IO_BASE);
+        }
+        if (result < 0) {
             return 1;
         }
         return 0;
