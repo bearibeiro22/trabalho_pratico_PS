@@ -51,6 +51,7 @@ int main(int argc, char *argv[]) {
 
     if (argc != 3) {
         printf("Usage: ./analyze <samples_per_participant> <num_participants>\n");
+        printf("       ./analyze <wearable_file> <samples_per_participant> <num_participants> [num_processes]\n");
         return 1;
     }
 
