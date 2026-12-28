@@ -21,7 +21,7 @@
 
     ./gen_wearables <samples_per_participant> <num_participants> <output_file>
     ./gen_wearables 1000 10 teste.bin              # pequeno, para desenvolver
-    ./gen_wearables 500000 100 wearables_100.bin   # 763 MB, para as medições
+    ./gen_wearables 500000 50 wearables_50.bin     # 381 MB, para as medições
 
 
-`docentes/` guarda o código fornecido pelos docentes, sem alterações.
+`docentes/` guarda o código fornecido pelos docentes.
