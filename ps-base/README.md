@@ -23,10 +23,5 @@
     ./gen_wearables 1000 10 teste.bin              # pequeno, para desenvolver
     ./gen_wearables 500000 100 wearables_100.bin   # 763 MB, para as medições
 
-## Quem mexe em quê
-
-- **Pessoa A:** `analyze.c`, `stats.c/.h`, `parallel.c/.h`
-- **Pessoa B:** `report.c`, `aggregate.c/.h`, `scripts/`
-- **Pessoa C:** `structs.h`, `io.c/.h`, `Makefile`, `.gitignore`, `README.md`
 
 `docentes/` guarda o código fornecido pelos docentes, sem alterações.

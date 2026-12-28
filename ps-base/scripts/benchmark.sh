@@ -6,7 +6,7 @@ make -s || exit 1
 
 REPS=${REPS:-5}
 SAMPLES=${SAMPLES:-500000}
-PART=${PART:-100}
+PART=${PART:-50}
 PROCS=${PROCS:-"1 2 4 8 16"}
 MODES=${MODES:-"0 1"}    # 0 = sem, 1 = com a otimização 2
 FILE=wearables_${SAMPLES}_${PART}.bin
@@ -16,10 +16,11 @@ OUT=relatorio/tempos.csv
 cat "$FILE" > /dev/null  # medições com o ficheiro já em cache
 
 echo "io_mode,procs,rep,segundos" > "$OUT"
-for m in $MODES; do
-    extra=""; [ "$m" != 0 ] && extra=$m
-    for p in $PROCS; do
-        for r in $(seq "$REPS"); do
+# as repetições ficam por fora, para um momento lento não afetar uma só configuração
+for r in $(seq "$REPS"); do
+    for m in $MODES; do
+        extra=""; [ "$m" != 0 ] && extra=$m
+        for p in $PROCS; do
             rm -rf summaries   # todas as medições começam sem ficheiros antigos
             ini=$(date +%s.%N)
             ./analyze "$FILE" "$SAMPLES" "$PART" "$p" $extra > /dev/null || exit 1
