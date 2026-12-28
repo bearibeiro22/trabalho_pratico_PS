@@ -45,6 +45,13 @@ int read_samples(int fd, Sample *buf, int n) {
     return done / sizeof(Sample);
 }
 
+// devolve quantas amostras pedir em cada leitura, conforme o modo
+int samples_per_read(int io_mode) {
+    if (io_mode == IO_OPT)
+        return BLOCK_SAMPLES;
+    return 1;
+}
+
 // escreve em path o nome do ficheiro de um participante
 static void summary_path(char *path, size_t size, int id) {
     snprintf(path, size, "%s/summary_%d.bin", SUMMARY_DIR, id);
