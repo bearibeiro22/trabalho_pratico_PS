@@ -62,11 +62,46 @@ check "ficheiro unico curto"     "falta o participante 101" ./report 200 "$TMP/r
 echo "== Estatisticas globais"
 check "aggregate"                "OK"                       ./testes/teste_aggregate
 
-# POR FAZER (B4), quando o analyze guardar os summaries:
-#  - analyze + report com io_mode 0 e 1, e com 1, 2, 4 e 8 processos:
-#    o relatório tem de ser sempre igual (comparar com cmp)
-#  - menos de 5 participantes e mais processos do que participantes
-#  - argumentos inválidos no analyze e no report
+echo "== analyze + report"
+# igual <nome> <num_participants> <io_mode> <procs>
+# corre analyze + report e compara com o relatório de referência
+igual() {
+    rm -rf summaries
+    if ./analyze "$TMP/teste.bin" 1000 "$2" "$4" "$3" > /dev/null &&
+       ./report "$2" "$TMP/r.txt" "$3" &&
+       cmp -s "$TMP/ref_$2.txt" "$TMP/r.txt"; then
+        echo "OK      $1"
+        passed=$((passed + 1))
+    else
+        echo "FALHOU  $1"
+        failed=$((failed + 1))
+    fi
+}
+
+# referência: io_mode 0 com 1 processo (3 = menos de 5 participantes)
+for n in 10 3; do
+    rm -rf summaries
+    ./analyze "$TMP/teste.bin" 1000 $n 1 0 > /dev/null && ./report $n "$TMP/ref_$n.txt" 0 || exit 1
+done
+
+for mode in 0 1; do
+    for procs in 1 2 4 8; do
+        igual "10 participantes, io_mode=$mode, $procs processos" 10 $mode $procs
+    done
+    igual "3 participantes e 8 processos, io_mode=$mode" 3 $mode 8
+done
+
+check "relatorio com 10 participantes" "Total de Participantes: 10"     cat "$TMP/ref_10.txt"
+check "top com menos de 5"             "Top 3 participantes"            cat "$TMP/ref_3.txt"
+
+echo "== Argumentos invalidos"
+check "analyze sem argumentos"    "Usage:"              ./analyze
+check "analyze amostras a zero"   "inteiros positivos"  ./analyze "$TMP/teste.bin" 0 10
+check "analyze processos abc"     "inteiros positivos"  ./analyze "$TMP/teste.bin" 1000 10 abc
+check "analyze io_mode 2"         "io_mode tem de ser"  ./analyze "$TMP/teste.bin" 1000 10 1 2
+check "report sem argumentos"     "uso:"                ./report
+check "report participantes abc"  "uso:"                ./report abc
+check "report io_mode 2"          "uso:"                ./report 10 "$TMP/r.txt" 2
 
 rm -rf summaries
 echo
