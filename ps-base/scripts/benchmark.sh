@@ -20,6 +20,7 @@ for m in $MODES; do
     extra=""; [ "$m" != 0 ] && extra=$m
     for p in $PROCS; do
         for r in $(seq "$REPS"); do
+            rm -rf summaries   # todas as medições começam sem ficheiros antigos
             ini=$(date +%s.%N)
             ./analyze "$FILE" "$SAMPLES" "$PART" "$p" $extra > /dev/null || exit 1
             fim=$(date +%s.%N)
