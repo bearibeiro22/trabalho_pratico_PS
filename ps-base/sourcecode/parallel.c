@@ -21,20 +21,29 @@ int analyze_range(const char *file, int samples_per_participant, int first_parti
         return -1;
     }
 
+    Sample block[BLOCK_SAMPLES];
+    int block_size = samples_per_read(io_mode);
+
     for (int participant_id = first_participant; participant_id <= last_participant; participant_id++) {
         Stats participant_stats;
         stats_init(&participant_stats, participant_id);
 
-        for (int i = 0; i < samples_per_participant; i++) {
-            Sample sample;
-            int samples_read = read_samples(samples_fd, &sample, 1);
-            if (samples_read != 1) {
+        int samples_left = samples_per_participant;
+        while (samples_left > 0) {
+            int samples_to_read = block_size;
+            if (samples_to_read > samples_left) {
+                samples_to_read = samples_left;
+            }
+
+            int samples_read = read_samples(samples_fd, block, samples_to_read);
+            if (samples_read != samples_to_read) {
                 printf("Faltam amostras do participante %d\n", participant_id);
                 close(samples_fd);
                 free(summaries);
                 return -1;
             }
-            stats_add(&participant_stats, &sample, 1);
+            stats_add(&participant_stats, block, samples_read);
+            samples_left -= samples_read;
         }
 
         summaries[participant_id - first_participant] = stats_finish(&participant_stats);
