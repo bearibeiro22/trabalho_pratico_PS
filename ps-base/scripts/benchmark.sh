@@ -8,7 +8,7 @@ REPS=${REPS:-5}
 SAMPLES=${SAMPLES:-500000}
 PART=${PART:-100}
 PROCS=${PROCS:-"1 2 4 8 16"}
-MODES=${MODES:-"0"}      # "0 1" quando o analyze aceitar io_mode
+MODES=${MODES:-"0 1"}    # 0 = sem, 1 = com a otimização 2
 FILE=wearables_${SAMPLES}_${PART}.bin
 OUT=relatorio/tempos.csv
 
