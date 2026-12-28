@@ -24,24 +24,38 @@ void print_summary(Summary summary) {
 }
 
 int main(int argc, char *argv[]) {
-    if (argc == 4 || argc == 5) {
+    if (argc >= 4 && argc <= 6) {
         int samples_per_participant = atoi(argv[2]);
         int num_participants = atoi(argv[3]);
         int num_processes = 1;
+        int io_mode = IO_BASE;
         int result;
 
-        if (argc == 5) {
+        if (argc >= 5) {
             num_processes = atoi(argv[4]);
         }
+        if (argc == 6) {
+            io_mode = atoi(argv[5]);
+        }
+    
         if (samples_per_participant <= 0 || num_participants <= 0 || num_processes <= 0) {
             printf("Os numeros de amostras, participantes e processos tem de ser inteiros positivos\n");
             return 1;
         }
 
+        if (io_mode != IO_BASE && io_mode != IO_OPT) {
+            printf("O io_mode tem de ser 0 ou 1\n");
+            return 1;
+        }
+
+        if (prepare_summaries(io_mode) < 0) {
+            return 1;
+        }
+
         if (num_processes == 1) {
-            result = analyze_range(argv[1], samples_per_participant, 1, num_participants, IO_BASE);
+            result = analyze_range(argv[1], samples_per_participant, 1, num_participants, io_mode);
         } else {
-            result = analyze_parallel(argv[1], samples_per_participant, num_participants, num_processes, IO_BASE);
+            result = analyze_parallel(argv[1], samples_per_participant, num_participants, num_processes, io_mode);
         }
         if (result < 0) {
             return 1;
@@ -51,7 +65,7 @@ int main(int argc, char *argv[]) {
 
     if (argc != 3) {
         printf("Usage: ./analyze <samples_per_participant> <num_participants>\n");
-        printf("       ./analyze <wearable_file> <samples_per_participant> <num_participants> [num_processes]\n");
+        printf("       ./analyze <wearable_file> <samples_per_participant> <num_participants> [num_processes] [io_mode]\n");
         return 1;
     }
 
