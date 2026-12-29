@@ -1,5 +1,5 @@
 #!/bin/bash
-# uso: ./scripts/test.sh
+# uso: ./scripts/tests.sh
 # compila o projeto, corre os testes e mostra quantos passaram
 cd "$(dirname "$0")/.." || exit 1
 
